@@ -135,7 +135,8 @@ class PrgStateTest {
                 new BufferedReader(new java.io.StringReader("")));
 
         assertEquals(
-                "ExeStack:\ndummy\n"
+                "Id: " + state.getId() + "\n"
+                        + "ExeStack:\ndummy\n"
                         + "SymTable:\nx --> 5\n"
                         + "Out:\n10\n"
                         + "FileTable:\ntest.in\n"
@@ -178,5 +179,36 @@ class PrgStateTest {
         state.setHeap(newHeap);
 
         assertSame(newHeap, state.getHeap());
+    }
+
+    @Test
+    void idsAreDistinct() {
+        assertNotEquals(PrgState.of(dummyProgram()).getId(), PrgState.of(dummyProgram()).getId());
+    }
+
+    @Test
+    void isNotCompletedUntilTheStackIsEmpty() throws MyException {
+        PrgState state = PrgState.of(dummyProgram());
+        assertTrue(state.isNotCompleted());
+
+        state.oneStep();
+
+        assertFalse(state.isNotCompleted());
+    }
+
+    @Test
+    void oneStepOnAnEmptyStackThrows() throws MyException {
+        PrgState state = PrgState.of(dummyProgram());
+        state.oneStep();
+
+        assertThrows(MyException.class, state::oneStep);
+    }
+
+    @Test
+    void theIdIsPrintedFirst() {
+        PrgState state = PrgState.of(dummyProgram());
+
+        assertTrue(state.toString().startsWith("Id: " + state.getId()));
+        assertTrue(state.toLogString().startsWith("Id: " + state.getId() + "\n"));
     }
 }

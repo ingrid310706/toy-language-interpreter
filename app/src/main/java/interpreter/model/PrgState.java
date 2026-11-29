@@ -15,6 +15,10 @@ import interpreter.model.value.StringValue;
 import java.io.BufferedReader;
 import java.util.TreeMap;
 
+import interpreter.exceptions.MyException;
+import interpreter.exceptions.StatementException;
+import java.util.Optional;
+
 public class PrgState {
 
     private IStack<IStmt> exeStack;
@@ -23,6 +27,15 @@ public class PrgState {
     private IDictionary<StringValue, BufferedReader> fileTable;
     private IHeap heap;
     private final IStmt originalProgram;
+
+    private final int id;                       // new in A5
+    private static int nextId = 1;
+
+    private static synchronized int newId() {
+        return nextId++;
+    }
+    //synchronized matters because fork will create program states from several
+    // Java threads. Without it, two threads could get the same id.
 
     public PrgState(
             IStack<IStmt> exeStack,
@@ -38,6 +51,7 @@ public class PrgState {
         this.fileTable = fileTable;
         this.heap = heap;
         this.originalProgram = program;
+        this.id = newId();
 
         exeStack.push(program);
     }
@@ -74,6 +88,22 @@ public class PrgState {
         return heap;
     }
 
+    public int getId() {
+        return id;
+    }
+
+    public boolean isNotCompleted() {
+        return !exeStack.isEmpty();
+    }
+
+    public Optional<PrgState> oneStep() throws MyException {
+        if (exeStack.isEmpty())
+            throw new StatementException("program state stack is empty");
+        IStmt crtStmt = exeStack.pop();
+        return crtStmt.execute(this);
+    }
+
+
     public IStmt getOriginalProgram() {
         return originalProgram;
     }
@@ -100,7 +130,8 @@ public class PrgState {
 
     @Override
     public String toString() {
-        return "ExeStack: " + exeStack
+        return "Id: " + id
+                + "\nExeStack: " + exeStack
                 + "\nSymTable: " + symTable
                 + "\nOut: " + out
                 + "\nFileTable: " + fileTable
@@ -108,6 +139,7 @@ public class PrgState {
     }
     public String toLogString() {
         var sb = new StringBuilder();
+        sb.append("Id: ").append(id).append('\n');
         sb.append("ExeStack:\n");
         exeStack.toList().forEach(s -> sb.append(s).append('\n'));
         sb.append("SymTable:\n");
