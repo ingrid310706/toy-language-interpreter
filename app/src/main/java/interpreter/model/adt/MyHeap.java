@@ -52,4 +52,6 @@ public class MyHeap implements IHeap {
     public synchronized String toString() {
         return heap.toString();
     }
+
+    //added everywhere
 }
