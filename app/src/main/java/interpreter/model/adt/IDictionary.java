@@ -17,4 +17,6 @@ public interface IDictionary<K,V> {
 
     Map<K,V> toMap();
 
+    IDictionary<K, V> copy();     // new in A5: a new dictionary with the same entries
+
 }
