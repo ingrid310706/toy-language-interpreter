@@ -22,15 +22,15 @@ public class Controller {
     }
 
     public void allStep() throws MyException {
-        PrgState prg = repo.getCrtPrg();
-        repo.logPrgStateExec();
+        PrgState prg = repo.getPrgList().getFirst();     // one thread until fork (step 6 rewrites this)
+        repo.logPrgStateExec(prg);
         display(prg);
         while (!prg.getExeStack().isEmpty()) {
             oneStep(prg);
-            repo.logPrgStateExec();
+            repo.logPrgStateExec(prg);
             display(prg);
             collectGarbage(prg);
-            repo.logPrgStateExec();
+            repo.logPrgStateExec(prg);
             display(prg);
         }
     }

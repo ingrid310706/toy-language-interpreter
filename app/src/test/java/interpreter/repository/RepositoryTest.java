@@ -13,6 +13,10 @@ import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
+
 class RepositoryTest {
 
     @TempDir
@@ -27,30 +31,26 @@ class RepositoryTest {
     }
 
     @Test
-    void getCrtPrgReturnsInitialProgram() {
+    void theListHoldsTheMainProgram() {
         PrgState state = createState();
 
         IRepository repo = new Repository(state, logPath());
 
-        assertSame(state, repo.getCrtPrg());
+        assertEquals(1, repo.getPrgList().size());
+        assertSame(state, repo.getPrgList().getFirst());
     }
 
     @Test
-    void getCrtPrgReturnsSameStateAfterChanges() throws MyException {
-        PrgState state = createState();
+    void setPrgListReplacesTheListAndTheListsAreCopies() {
+        PrgState first = createState(), second = createState();
+        IRepository repo = new Repository(first, logPath());
 
-        IRepository repo = new Repository(state, logPath());
+        List<PrgState> newList = new ArrayList<>(List.of(first, second));
+        repo.setPrgList(newList);
+        newList.clear();                          // must not affect the repository
+        repo.getPrgList().clear();                // neither this
 
-        state.getSymTable().put("x", new IntValue(5));
-        state.getOut().add(new IntValue(10));
-
-        PrgState retrieved = repo.getCrtPrg();
-
-        assertSame(state, retrieved);
-        assertEquals(new IntValue(5),
-                retrieved.getSymTable().lookup("x"));
-        assertEquals(new IntValue(10),
-                retrieved.getOut().get(0));
+        assertEquals(List.of(first, second), repo.getPrgList());
     }
 
     @Test
@@ -58,7 +58,7 @@ class RepositoryTest {
         PrgState state = createState();
         IRepository repo = new Repository(state, logPath());
 
-        repo.logPrgStateExec();
+        repo.logPrgStateExec(state);
 
         assertEquals(state.toLogString() + System.lineSeparator(),
                 Files.readString(dir.resolve("log.txt")));
@@ -68,9 +68,9 @@ class RepositoryTest {
         PrgState state = createState();
         IRepository repo = new Repository(state, logPath());
 
-        repo.logPrgStateExec();
+        repo.logPrgStateExec(state);
         state.getOut().add(new IntValue(10));
-        repo.logPrgStateExec();
+        repo.logPrgStateExec(state);
 
         String log = Files.readString(dir.resolve("log.txt"));
         assertEquals(2, log.split("ExeStack:", -1).length - 1);
@@ -82,6 +82,6 @@ class RepositoryTest {
         IRepository repo = new Repository(createState(),
                 dir.resolve("missing-folder").resolve("log.txt").toString());
 
-        assertThrows(RepositoryException.class, repo::logPrgStateExec);
+        assertThrows(RepositoryException.class, () -> repo.logPrgStateExec(createState()));
     }
 }
