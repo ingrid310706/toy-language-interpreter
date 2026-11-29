@@ -10,10 +10,12 @@ import interpreter.model.value.StringValue;
 import java.io.BufferedReader;
 import java.io.IOException;
 
+import java.util.Optional;
+
 public record CloseRFileStmt(IExp exp) implements IStmt { // S10
 
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
 
         IValue value = exp.eval(state.getSymTable(),state.getHeap());
 
@@ -43,7 +45,7 @@ public record CloseRFileStmt(IExp exp) implements IStmt { // S10
 
         fileTable.remove(fileName);
 
-        return state;
+        return Optional.empty();
     }
 
     @Override

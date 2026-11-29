@@ -1,5 +1,7 @@
 package interpreter.model.stmt;
 
+import java.util.Optional;
+
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
@@ -35,7 +37,7 @@ class OpenRFileStmtTest {
                 new ValueExp(fileName)
         );
 
-        assertSame(state, stmt.execute(state));
+        assertEquals(Optional.empty(), stmt.execute(state));
 
         assertTrue(
                 state.getFileTable().isDefined(fileName)

@@ -1,6 +1,8 @@
 
 package interpreter.model.stmt;
 
+import java.util.Optional;
+
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
@@ -18,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class IfStmtTest {
 
     private PrgState createState() throws MyException {
-        IStmt dummy = state -> state;
+        IStmt dummy = state -> Optional.empty();
 
         PrgState state = PrgState.of(dummy);
 
@@ -32,8 +34,8 @@ class IfStmtTest {
     void trueConditionPushesThenBranch() throws MyException {
         PrgState state = createState();
 
-        IStmt thenStmt = s -> s;
-        IStmt elseStmt = s -> s;
+        IStmt thenStmt = s -> Optional.empty();
+        IStmt elseStmt = s -> Optional.empty();
 
         IStmt stmt = new IfStmt(
                 new ValueExp(new BoolValue(true)),
@@ -51,8 +53,8 @@ class IfStmtTest {
     void falseConditionPushesElseBranch() throws MyException {
         PrgState state = createState();
 
-        IStmt thenStmt = s -> s;
-        IStmt elseStmt = s -> s;
+        IStmt thenStmt = s -> Optional.empty();
+        IStmt elseStmt = s -> Optional.empty();
 
         IStmt stmt = new IfStmt(
                 new ValueExp(new BoolValue(false)),
@@ -72,8 +74,8 @@ class IfStmtTest {
 
         IStmt stmt = new IfStmt(
                 new ValueExp(new IntValue(5)),
-                s -> s,
-                s -> s
+                s -> Optional.empty(),
+                s -> Optional.empty()
         );
 
         StatementException ex = assertThrows(
@@ -91,8 +93,8 @@ class IfStmtTest {
 
         state.getSymTable().put("a", new BoolValue(true));
 
-        IStmt thenStmt = s -> s;
-        IStmt elseStmt = s -> s;
+        IStmt thenStmt = s -> Optional.empty();
+        IStmt elseStmt = s -> Optional.empty();
 
         IStmt stmt = new IfStmt(
                 new VarExp("a"),

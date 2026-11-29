@@ -13,13 +13,15 @@ import interpreter.model.adt.MyHeap;
 import java.io.BufferedReader;
 import java.io.IOException;
 
+import java.util.Optional;
+
 
 //it checks that the variable is declared and of type int,
 // then that the expression is a string naming an open file
 public record ReadFileStmt(IExp exp, String varName) implements IStmt { // S9
 
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
 
         var symTable = state.getSymTable();
 
@@ -67,7 +69,7 @@ public record ReadFileStmt(IExp exp, String varName) implements IStmt { // S9
             );
         }
 
-        return state;
+        return Optional.empty();
     }
 
     @Override

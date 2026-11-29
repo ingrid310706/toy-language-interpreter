@@ -1,5 +1,7 @@
 package interpreter.model.stmt;
 
+import java.util.Optional;
+
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
@@ -40,7 +42,7 @@ class CloseRFileStmtTest {
         new OpenRFileStmt(file).execute(state);
         assertTrue(state.getFileTable().isDefined(fileName));
 
-        assertSame(state, new CloseRFileStmt(file).execute(state));
+        assertEquals(Optional.empty(), new CloseRFileStmt(file).execute(state));
 
         assertFalse(state.getFileTable().isDefined(fileName));
     }

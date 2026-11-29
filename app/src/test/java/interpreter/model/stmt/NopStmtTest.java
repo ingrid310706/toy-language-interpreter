@@ -1,5 +1,7 @@
 package interpreter.model.stmt;
 
+import java.util.Optional;
+
 import interpreter.exceptions.MyException;
 import interpreter.model.PrgState;
 import interpreter.model.value.IntValue;
@@ -18,7 +20,7 @@ class NopStmtTest {
         PrgState state = createState();
         IStmt stmt = new NopStmt();
 
-        assertSame(state, stmt.execute(state));
+        assertEquals(Optional.empty(), stmt.execute(state));
     }
 
     @Test

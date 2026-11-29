@@ -11,10 +11,12 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 
+import java.util.Optional;
+
 public record OpenRFileStmt(IExp exp) implements IStmt {
 
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState>  execute(PrgState state) throws MyException {
 
         IValue value = exp.eval(state.getSymTable(),state.getHeap());
 
@@ -46,7 +48,7 @@ public record OpenRFileStmt(IExp exp) implements IStmt {
             );
         }
 
-        return state;
+        return Optional.empty();
     }
 
     @Override

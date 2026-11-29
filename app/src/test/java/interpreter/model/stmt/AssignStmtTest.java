@@ -1,5 +1,7 @@
 package interpreter.model.stmt;
 
+import java.util.Optional;
+
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
@@ -15,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class AssignStmtTest {
 
     private PrgState createState() {
-        IStmt dummy = state -> state;
+        IStmt dummy = state -> Optional.empty();
 
         return PrgState.of(dummy);
     }

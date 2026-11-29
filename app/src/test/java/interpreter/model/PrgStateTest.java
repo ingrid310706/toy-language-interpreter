@@ -1,5 +1,7 @@
 package interpreter.model;
 
+import java.util.Optional;
+
 import interpreter.exceptions.MyException;
 import interpreter.model.adt.IDictionary;
 import interpreter.model.adt.IList;
@@ -28,8 +30,8 @@ class PrgStateTest {
         return new IStmt() {
 
             @Override
-            public PrgState execute(PrgState state) throws MyException {
-                return state;
+            public Optional<PrgState> execute(PrgState state) throws MyException {
+                return Optional.empty();
             }
 
             @Override
