@@ -1,12 +1,6 @@
-
 package interpreter.controller;
 
-import interpreter.exceptions.MyException;
-import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
-import interpreter.model.adt.MyDictionary;
-import interpreter.model.adt.MyList;
-import interpreter.model.adt.MyStack;
 import interpreter.model.exp.*;
 import interpreter.model.stmt.*;
 import interpreter.model.type.*;
@@ -28,37 +22,7 @@ class ControllerTest {
     }
 
     @Test
-    void oneStepExecutesTopStatement() throws MyException {
-        PrgState state = createState(
-                new VarDeclStmt("v", new IntType())
-        );
-
-        Controller controller = new Controller(
-                repoFor(state), false
-        );
-
-        controller.oneStep(state);
-
-        assertEquals(new IntValue(0),
-                state.getSymTable().lookup("v"));
-        assertTrue(state.getExeStack().isEmpty());
-    }
-
-    @Test
-    void oneStepOnEmptyStackThrows() throws MyException {
-        PrgState state = createState(new NopStmt());
-        Controller controller = new Controller(
-                repoFor(state), false
-        );
-
-        controller.oneStep(state);
-
-        assertThrows(StatementException.class,
-                () -> controller.oneStep(state));
-    }
-
-    @Test
-    void example1Produces2() throws MyException {
+    void example1Produces2() throws Exception {
         IStmt ex1 = new CompStmt(
                 new VarDeclStmt("v", new IntType()),
                 new CompStmt(
@@ -81,7 +45,7 @@ class ControllerTest {
     }
 
     @Test
-    void example2Produces18() throws MyException {
+    void example2Produces18() throws Exception {
         IStmt ex2 = new CompStmt(
                 new VarDeclStmt("a", new IntType()),
                 new CompStmt(
@@ -122,7 +86,7 @@ class ControllerTest {
     }
 
     @Test
-    void example3Produces2() throws MyException {
+    void example3Produces2() throws Exception {
         IStmt ex3 = new CompStmt(
                 new VarDeclStmt("a", new BoolType()),
                 new CompStmt(
@@ -177,8 +141,8 @@ class ControllerTest {
     }
 
     @Test
-    void theInitialStateAndEveryStepAreLogged() throws Exception {
-        // CompStmt, VarDeclStmt, PrintStmt = 3 steps + the initial state
+    void everyStepIsLoggedBeforeAndAfter() throws Exception {
+        // CompStmt, VarDeclStmt, PrintStmt = 3 steps, each logged before and after
         PrgState state = createState(new CompStmt(
                 new VarDeclStmt("v", new IntType()),
                 new PrintStmt(new ValueExp(new IntValue(1)))));
@@ -186,19 +150,20 @@ class ControllerTest {
         new Controller(repoFor(state), false).allStep();
 
         String log = Files.readString(dir.resolve("log.txt"));
-        // the initial state + (3 steps, each logged before and after the garbage collector
-        assertEquals(7, log.split("ExeStack:", -1).length - 1);
+        assertEquals(6, log.split("ExeStack:", -1).length - 1);
     }
 
-    //added 2 more test since implementation of garbage collector
     @Test
     void allStepRemovesTheUnreachableHeapLocations() throws Exception {
-        // Ref int v; new(v, 20); new(v, 30)  -> address 1 is no longer referenced
+        // Ref int v; new(v, 20); new(v, 30); nop  -> address 1 is no longer referenced;
+        // the collector runs between two rounds, so a statement must follow new(v, 30)
         PrgState state = createState(new CompStmt(
                 new VarDeclStmt("v", new RefType(new IntType())),
                 new CompStmt(
                         new NewStmt("v", new ValueExp(new IntValue(20))),
-                        new NewStmt("v", new ValueExp(new IntValue(30))))));
+                        new CompStmt(
+                                new NewStmt("v", new ValueExp(new IntValue(30))),
+                                new NopStmt()))));
 
         new Controller(repoFor(state), false).allStep();
 
@@ -220,5 +185,33 @@ class ControllerTest {
         new Controller(repoFor(state), false).allStep();
 
         assertEquals(java.util.Set.of(1, 2, 3), state.getHeap().getContent().keySet());
+    }
+
+    @Test
+    void removeCompletedPrgKeepsOnlyTheRunningStates() throws Exception {
+        PrgState running = createState(new NopStmt());
+        PrgState completed = createState(new NopStmt());
+        completed.oneStep();
+
+        var kept = new Controller(repoFor(running), false)
+                .removeCompletedPrg(java.util.List.of(running, completed));
+
+        assertEquals(java.util.List.of(running), kept);
+    }
+
+    @Test
+    void aLocationReachableOnlyFromAChildThreadIsKept() throws Exception {
+        // Ref int v; new(v, 20); fork(nop; print(rH(v))); new(v, 30)
+        // after new(v, 30) address 1 is in the SymTable of the child only
+        PrgState state = createState(new CompStmt(
+                new VarDeclStmt("v", new RefType(new IntType())),
+                new CompStmt(new NewStmt("v", new ValueExp(new IntValue(20))),
+                        new CompStmt(new ForkStmt(new CompStmt(new NopStmt(),
+                                new PrintStmt(new ReadHeapExp(new VarExp("v"))))),
+                                new NewStmt("v", new ValueExp(new IntValue(30)))))));
+
+        new Controller(repoFor(state), false).allStep();
+
+        assertEquals(java.util.List.of(new IntValue(20)), state.getOut().toList());
     }
 }
