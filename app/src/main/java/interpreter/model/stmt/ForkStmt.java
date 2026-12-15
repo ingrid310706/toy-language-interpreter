@@ -6,6 +6,9 @@ import interpreter.model.adt.MyStack;
 
 import java.util.Optional;
 
+import interpreter.model.adt.IDictionary;
+import interpreter.model.type.IType;
+
 public record ForkStmt(IStmt stmt) implements IStmt {                            // S14
     @Override
     public Optional<PrgState> execute(PrgState state) throws MyException {
@@ -21,5 +24,13 @@ public record ForkStmt(IStmt stmt) implements IStmt {                           
     @Override
     public String toString() {
         return "fork(" + stmt + ")";
+    }
+
+    //A6
+    @Override
+    public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv)
+            throws MyException {
+        stmt.typecheck(typeEnv.copy());
+        return typeEnv;
     }
 }

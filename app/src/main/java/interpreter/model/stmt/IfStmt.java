@@ -10,6 +10,11 @@ import interpreter.model.value.IValue;
 
 import java.util.Optional;
 
+import interpreter.exceptions.TypeCheckException;
+import interpreter.model.adt.IDictionary;
+import interpreter.model.type.BoolType;
+import interpreter.model.type.IType;
+
 public record IfStmt(IExp cond, IStmt thenS, IStmt elseS) implements IStmt {
 
     @Override
@@ -38,5 +43,16 @@ public record IfStmt(IExp cond, IStmt thenS, IStmt elseS) implements IStmt {
     public String toString() {
         return "(if (" + cond + ") then (" + thenS
                 + ") else (" + elseS + "))";
+    }
+
+    //A6
+    @Override
+    public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv)
+            throws MyException {
+        if (!cond.typecheck(typeEnv).equals(new BoolType()))
+            throw new TypeCheckException("the condition of " + this + " is not a boolean");
+        thenS.typecheck(typeEnv.copy());
+        elseS.typecheck(typeEnv.copy());
+        return typeEnv;
     }
 }
