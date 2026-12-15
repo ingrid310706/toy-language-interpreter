@@ -15,6 +15,10 @@ import java.io.IOException;
 
 import java.util.Optional;
 
+import interpreter.exceptions.TypeCheckException;
+import interpreter.model.adt.IDictionary;
+import interpreter.model.type.IType;
+import interpreter.model.type.StringType;
 
 //it checks that the variable is declared and of type int,
 // then that the expression is a string naming an open file
@@ -75,5 +79,18 @@ public record ReadFileStmt(IExp exp, String varName) implements IStmt { // S9
     @Override
     public String toString() {
         return "readFile(" + exp + ", " + varName + ")";
+    }
+
+    //A6
+    @Override
+    public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv)
+            throws MyException {
+        if (!exp.typecheck(typeEnv).equals(new StringType()))
+            throw new TypeCheckException("readFile: the file name " + exp + " is not a string");
+        if (!typeEnv.isDefined(varName))
+            throw new TypeCheckException("readFile: variable " + varName + " is not declared");
+        if (!typeEnv.lookup(varName).equals(new IntType()))
+            throw new TypeCheckException("readFile: variable " + varName + " is not of type int");
+        return typeEnv;
     }
 }

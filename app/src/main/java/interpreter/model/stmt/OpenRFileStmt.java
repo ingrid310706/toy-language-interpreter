@@ -13,6 +13,11 @@ import java.io.IOException;
 
 import java.util.Optional;
 
+import interpreter.exceptions.TypeCheckException;
+import interpreter.model.adt.IDictionary;
+import interpreter.model.type.IType;
+import interpreter.model.type.StringType;
+
 public record OpenRFileStmt(IExp exp) implements IStmt {
 
     @Override
@@ -54,5 +59,14 @@ public record OpenRFileStmt(IExp exp) implements IStmt {
     @Override
     public String toString() {
         return "openRFile(" + exp + ")";
+    }
+
+    //A6
+    @Override
+    public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv)
+            throws MyException {
+        if (!exp.typecheck(typeEnv).equals(new StringType()))
+            throw new TypeCheckException("openRFile: the argument of " + this + " is not a string");
+        return typeEnv;
     }
 }

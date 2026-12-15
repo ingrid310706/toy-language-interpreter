@@ -10,6 +10,11 @@ import interpreter.model.value.RefValue;
 import javax.crypto.spec.OAEPParameterSpec;
 import java.util.Optional;
 
+import interpreter.exceptions.TypeCheckException;
+import interpreter.model.adt.IDictionary;
+import interpreter.model.type.IType;
+import interpreter.model.type.RefType;
+
 public record NewStmt(String varName, IExp exp) implements IStmt {               // S11
     @Override
     public Optional<PrgState> execute(PrgState state) throws MyException {
@@ -27,4 +32,18 @@ public record NewStmt(String varName, IExp exp) implements IStmt {              
         return Optional.empty();
     }
     @Override public String toString() { return "new(" + varName + ", " + exp + ")"; }
+
+    //A6
+    @Override
+    public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv)
+            throws MyException {
+        if (!typeEnv.isDefined(varName))
+            throw new TypeCheckException("new: variable " + varName + " is not declared");
+        IType typeVar = typeEnv.lookup(varName);
+        IType typeExp = exp.typecheck(typeEnv);
+        if (!typeVar.equals(new RefType(typeExp)))
+            throw new TypeCheckException("new: the variable has type " + typeVar
+                    + ", the expression has type " + typeExp);
+        return typeEnv;
+    }
 }
