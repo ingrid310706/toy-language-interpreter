@@ -8,6 +8,10 @@ import interpreter.model.value.BoolValue;
 import interpreter.model.value.IValue;
 import interpreter.model.adt.IHeap;
 
+import interpreter.exceptions.TypeCheckException;
+import interpreter.model.type.BoolType;
+import interpreter.model.type.IType;
+
 public record LogicExp(LogicOp op, IExp left, IExp right) implements IExp {
 //takes an operator and two expressions.
     //ex : true and false
@@ -30,5 +34,17 @@ public record LogicExp(LogicOp op, IExp left, IExp right) implements IExp {
     @Override
     public String toString() {
         return "(" + left + " " + op + " " + right + ")";
+    }
+
+    //A6
+    @Override
+    public IType typecheck(IDictionary<String, IType> typeEnv) throws MyException {
+        IType t1 = left.typecheck(typeEnv);
+        IType t2 = right.typecheck(typeEnv);
+        if (!t1.equals(new BoolType()))
+            throw new TypeCheckException("first operand of " + this + " is not a boolean");
+        if (!t2.equals(new BoolType()))
+            throw new TypeCheckException("second operand of " + this + " is not a boolean");
+        return new BoolType();
     }
 }

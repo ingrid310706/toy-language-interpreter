@@ -8,6 +8,12 @@ import interpreter.model.value.BoolValue;
 import interpreter.model.value.IntValue;
 import interpreter.model.value.IValue;
 
+import interpreter.exceptions.TypeCheckException;
+import interpreter.model.type.BoolType;
+import interpreter.model.type.IType;
+import interpreter.model.type.IntType;
+
+
 public record RelationalExp(RelOp op, IExp left , IExp right) implements IExp {
     @Override
     public IValue eval(IDictionary<String,IValue> symTable, IHeap heap)
@@ -31,5 +37,17 @@ public record RelationalExp(RelOp op, IExp left , IExp right) implements IExp {
     @Override
     public String toString() {
         return "(" + left + " " + op + " " + right + ")";
+    }
+
+    //A6
+    @Override
+    public IType typecheck(IDictionary<String, IType> typeEnv) throws MyException {
+        IType t1 = left.typecheck(typeEnv);
+        IType t2 = right.typecheck(typeEnv);
+        if (!t1.equals(new IntType()))
+            throw new TypeCheckException("first operand of " + this + " is not an integer");
+        if (!t2.equals(new IntType()))
+            throw new TypeCheckException("second operand of " + this + " is not an integer");
+        return new BoolType();
     }
 }
