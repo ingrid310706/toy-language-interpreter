@@ -7,6 +7,9 @@ import interpreter.model.value.IValue;
 
 import java.util.Optional;
 
+import interpreter.model.adt.IDictionary;
+import interpreter.model.type.IType;
+
 public record PrintStmt(IExp exp) implements IStmt {
     @Override
     public Optional<PrgState> execute(PrgState state) throws MyException {
@@ -18,5 +21,13 @@ public record PrintStmt(IExp exp) implements IStmt {
     public String toString() {
         return "print(" + exp + ")";
     }
+
+    //A6
+    @Override
+    public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv)
+            throws MyException {
+        exp.typecheck(typeEnv);
+        return typeEnv;
+    } //exp.typecheck(...) throws if the expression is ill-typed
 
 }

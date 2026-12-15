@@ -5,6 +5,10 @@ import interpreter.model.PrgState;
 
 import java.util.Optional;
 
+import interpreter.exceptions.MyException;
+import interpreter.model.adt.IDictionary;
+import interpreter.model.type.IType;
+
 //It combines two statements into one.
 // ex : int v;
 //      v = 2;
@@ -22,5 +26,12 @@ public record CompStmt(IStmt first, IStmt second) implements IStmt {
     @Override
     public String toString() {
         return "(" + first + "; " + second + ")";
+    }
+
+    //A6
+    @Override
+    public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv)
+            throws MyException {
+        return second.typecheck(first.typecheck(typeEnv));
     }
 }

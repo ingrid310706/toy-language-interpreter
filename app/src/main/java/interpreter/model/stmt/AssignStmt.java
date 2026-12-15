@@ -9,6 +9,10 @@ import interpreter.model.exp.IExp;
 import interpreter.model.adt.MyHeap;
 import java.util.Optional;
 
+import interpreter.exceptions.TypeCheckException;
+import interpreter.model.adt.IDictionary;
+import interpreter.model.type.IType;
+
 
 public record AssignStmt(String id, IExp exp) implements IStmt {
 
@@ -34,5 +38,19 @@ public record AssignStmt(String id, IExp exp) implements IStmt {
     @Override
     public String toString() {
         return id + " = " + exp;
+    }
+
+    //A6
+    @Override
+    public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv)
+            throws MyException {
+        if (!typeEnv.isDefined(id))
+            throw new TypeCheckException("variable " + id + " is not declared");
+        IType typeVar = typeEnv.lookup(id);
+        IType typeExp = exp.typecheck(typeEnv);
+        if (!typeVar.equals(typeExp))
+            throw new TypeCheckException("assignment " + this + ": the variable has type "
+                    + typeVar + ", the expression has type " + typeExp);
+        return typeEnv;
     }
 }

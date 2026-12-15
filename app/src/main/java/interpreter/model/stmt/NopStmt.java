@@ -4,6 +4,9 @@ import interpreter.model.PrgState;
 
 import java.util.Optional;
 
+import interpreter.model.adt.IDictionary;
+import interpreter.model.type.IType;
+
 public record NopStmt() implements IStmt {
 
     @Override
@@ -14,5 +17,11 @@ public record NopStmt() implements IStmt {
     @Override
     public String toString() {
         return "no operation";
+    }
+
+    //A6
+    @Override
+    public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv) {
+        return typeEnv;
     }
 }
