@@ -24,6 +24,8 @@ import java.io.BufferedReader;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import interpreter.model.type.IType;
+
 class PrgStateTest {
 
     private static IStmt dummyProgram() {
@@ -37,6 +39,12 @@ class PrgStateTest {
             @Override
             public String toString() {
                 return "dummy";
+            }
+
+            //A6
+            @Override
+            public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv) {
+                return typeEnv;
             }
         };
     }

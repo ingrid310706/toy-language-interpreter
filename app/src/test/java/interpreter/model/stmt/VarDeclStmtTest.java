@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class VarDeclStmtTest {
 
     private PrgState createState() {
-        IStmt dummy = state -> Optional.empty();
+        IStmt dummy = new NopStmt();
 
         return PrgState.of(dummy);
     }

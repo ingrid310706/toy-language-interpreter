@@ -19,6 +19,8 @@ import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import java.util.Optional;
 
+import interpreter.model.type.IType;
+
 public class PrgState {
 
     private IStack<IStmt> exeStack;

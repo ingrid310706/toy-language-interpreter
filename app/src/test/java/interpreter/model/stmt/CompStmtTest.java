@@ -8,6 +8,9 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import interpreter.model.adt.IDictionary;
+import interpreter.model.type.IType;
+
 class CompStmtTest {
 
     private static IStmt dummyStmt(String name) {
@@ -20,6 +23,12 @@ class CompStmtTest {
             @Override
             public String toString() {
                 return name;
+            }
+
+            //A6
+            @Override
+            public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv) {
+                return typeEnv;
             }
         };
     }

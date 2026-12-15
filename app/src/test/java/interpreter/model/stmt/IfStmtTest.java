@@ -20,8 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class IfStmtTest {
 
     private PrgState createState() throws MyException {
-        IStmt dummy = state -> Optional.empty();
-
+        IStmt dummy = new NopStmt();
         PrgState state = PrgState.of(dummy);
 
         // Simulate the controller removing the current statement.
@@ -34,8 +33,8 @@ class IfStmtTest {
     void trueConditionPushesThenBranch() throws MyException {
         PrgState state = createState();
 
-        IStmt thenStmt = s -> Optional.empty();
-        IStmt elseStmt = s -> Optional.empty();
+        IStmt thenStmt = new NopStmt();
+        IStmt elseStmt = new NopStmt();
 
         IStmt stmt = new IfStmt(
                 new ValueExp(new BoolValue(true)),
@@ -53,8 +52,8 @@ class IfStmtTest {
     void falseConditionPushesElseBranch() throws MyException {
         PrgState state = createState();
 
-        IStmt thenStmt = s -> Optional.empty();
-        IStmt elseStmt = s -> Optional.empty();
+        IStmt thenStmt = new NopStmt();
+        IStmt elseStmt = new NopStmt();
 
         IStmt stmt = new IfStmt(
                 new ValueExp(new BoolValue(false)),
@@ -74,8 +73,8 @@ class IfStmtTest {
 
         IStmt stmt = new IfStmt(
                 new ValueExp(new IntValue(5)),
-                s -> Optional.empty(),
-                s -> Optional.empty()
+                new NopStmt(),
+                new NopStmt()
         );
 
         StatementException ex = assertThrows(
@@ -93,8 +92,8 @@ class IfStmtTest {
 
         state.getSymTable().put("a", new BoolValue(true));
 
-        IStmt thenStmt = s -> Optional.empty();
-        IStmt elseStmt = s -> Optional.empty();
+        IStmt thenStmt = new NopStmt();
+        IStmt elseStmt = new NopStmt();
 
         IStmt stmt = new IfStmt(
                 new VarExp("a"),
