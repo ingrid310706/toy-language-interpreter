@@ -92,4 +92,39 @@ public class Controller {
     public void setDisplayFlag(boolean displayFlag) {
         this.displayFlag = displayFlag;
     }
+
+    // ---- A7: one round at a time, for the GUI ----
+
+    public boolean runOneRound() throws MyException, InterruptedException {
+        if (executor == null)
+            executor = Executors.newFixedThreadPool(2);      // created at the first round
+        List<PrgState> prgList = removeCompletedPrg(repo.getPrgList());
+        if (prgList.isEmpty()) {                             // nothing left to execute
+            shutdown();
+            return false;
+        }
+        try {
+            collectGarbage(prgList);                         // as in allStep
+            oneStepForAllPrg(prgList);                       // sets the new list in repo
+            return true;
+        } catch (MyException | InterruptedException e) {
+            shutdown();                                      // the program cannot go on
+            throw e;
+        }
+    }
+
+    public boolean isFinished() {
+        return removeCompletedPrg(repo.getPrgList()).isEmpty();
+    }
+
+    public List<PrgState> getPrgList() {                     // for the view
+        return repo.getPrgList();
+    }
+
+    public void shutdown() {
+        if (executor != null) {
+            executor.shutdownNow();
+            executor = null;
+        }
+    }
 }
