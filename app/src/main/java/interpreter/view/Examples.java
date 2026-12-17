@@ -6,6 +6,8 @@ import interpreter.model.stmt.*;
 import interpreter.model.type.*;
 import interpreter.model.value.*;
 
+import java.util.List;
+
 public class Examples {
 
     public static IStmt example1() {
@@ -208,4 +210,9 @@ public class Examples {
                     new PrintStmt(new ArithExp(ArithOp.ADD,
                             new ValueExp(new BoolValue(true)),
                             new ValueExp(new IntValue(1))))));
+
+    public static List<IStmt> all() {
+        return List.of(EX1, EX2, EX3, EX4, EX5, EX6, EX7, EX8, EX9, EX10, EX11,
+                BAD1, BAD2, BAD3);
+    }
 }
