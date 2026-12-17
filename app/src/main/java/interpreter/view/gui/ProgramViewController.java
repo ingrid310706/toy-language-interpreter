@@ -13,6 +13,10 @@ import javafx.scene.control.TextField;
 
 import java.util.Map;
 
+import interpreter.model.PrgState;
+import java.util.Collection;
+import java.util.List;
+
 public class ProgramViewController {
     @FXML private TextField stateCount;
     @FXML private ListView<Integer> prgStateIds;
@@ -42,11 +46,44 @@ public class ProgramViewController {
 
     public void setController(Controller controller) {
         this.controller = controller;
-        // Step 5: refresh();
+        refresh();
+    }
+
+    private void refresh() {
+        List<PrgState> states = controller.getPrgList();
+        stateCount.setText(String.valueOf(states.size()));
+
+        Integer selected = prgStateIds.getSelectionModel().getSelectedItem();
+        prgStateIds.getItems().setAll(states.stream().map(PrgState::getId).toList());
+
+        if (!states.isEmpty()) {
+            PrgState any = states.getFirst();                 // Heap, Out, FileTable are shared
+            heap.getItems().setAll(any.getHeap().getContent().entrySet());
+            out.getItems().setAll(strings(any.getOut().toList()));
+            fileTable.getItems().setAll(strings(any.getFileTable().toMap().keySet()));
+        }
+
+        if (selected != null && prgStateIds.getItems().contains(selected))
+            prgStateIds.getSelectionModel().select(selected);
+        else
+            prgStateIds.getSelectionModel().selectFirst();
     }
 
     private void showState(Integer id) {
-        // Step 5
+        symTable.getItems().clear();
+        exeStack.getItems().clear();
+        if (id == null) return;                               // nothing selected
+        controller.getPrgList().stream()
+                .filter(p -> p.getId() == id)
+                .findFirst()
+                .ifPresent(p -> {
+                    symTable.getItems().setAll(p.getSymTable().toMap().entrySet());
+                    exeStack.getItems().setAll(strings(p.getExeStack().toList()));
+                });
+    }
+
+    private static List<String> strings(Collection<?> values) {
+        return values.stream().map(Object::toString).toList();
     }
 
     @FXML
