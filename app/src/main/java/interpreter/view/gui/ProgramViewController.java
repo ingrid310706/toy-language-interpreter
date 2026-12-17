@@ -17,6 +17,9 @@ import interpreter.model.PrgState;
 import java.util.Collection;
 import java.util.List;
 
+import interpreter.exceptions.MyException;
+import javafx.scene.control.Alert;
+
 public class ProgramViewController {
     @FXML private TextField stateCount;
     @FXML private ListView<Integer> prgStateIds;
@@ -67,6 +70,12 @@ public class ProgramViewController {
             prgStateIds.getSelectionModel().select(selected);
         else
             prgStateIds.getSelectionModel().selectFirst();
+        if (selected != null && prgStateIds.getItems().contains(selected))
+            prgStateIds.getSelectionModel().select(selected);
+        else
+            prgStateIds.getSelectionModel().selectFirst();
+
+        showState(prgStateIds.getSelectionModel().getSelectedItem());   // always refresh the selected thread
     }
 
     private void showState(Integer id) {
@@ -88,6 +97,19 @@ public class ProgramViewController {
 
     @FXML
     private void handleRunOneStep() {
-        // Step 6
+        try {
+            controller.runOneRound();                  // one step of every thread + GC
+        } catch (MyException e) {
+            runButton.setDisable(true);
+            new Alert(Alert.AlertType.ERROR, "Execution error: " + e.getMessage()).showAndWait();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        refresh();
+        if (controller.isFinished() && !runButton.isDisabled()) {
+            runButton.setDisable(true);
+            controller.shutdown();
+            new Alert(Alert.AlertType.INFORMATION, "The program has finished.").showAndWait();
+        }
     }
 }
